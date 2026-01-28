@@ -11,6 +11,8 @@ class Summary {
     required this.dir,
     this.url,
     this.description,
+    this.thumbnail,
+    this.originalImage,
   });
 
   ///
@@ -37,6 +39,12 @@ class Summary {
   /// Wikidata description for the page
   String? description;
 
+  /// Main thumbnail for the page
+  ImageInfo? thumbnail;
+
+  /// Original image for the page
+  ImageInfo? originalImage;
+
   /// Returns a new [Summary] instance
   static Summary fromJson(Map<String, Object?> json) {
     return switch (json) {
@@ -47,11 +55,7 @@ class Summary {
         'extract_html': final String extractHtml,
         'lang': final String lang,
         'dir': final String dir,
-        'content_urls': {
-          'desktop': {'page': final String url},
-          'mobile': {'page': String _},
-        },
-        'description': final String description,
+        'content_urls': {'desktop': {'page': final String url}},
       } =>
         Summary(
           titles: TitlesSet.fromJson(titles),
@@ -61,28 +65,15 @@ class Summary {
           lang: lang,
           dir: dir,
           url: url,
-          description: description,
-        ),
-      {
-        'titles': final Map<String, Object?> titles,
-        'pageid': final int pageid,
-        'extract': final String extract,
-        'extract_html': final String extractHtml,
-        'lang': final String lang,
-        'dir': final String dir,
-        'content_urls': {
-          'desktop': {'page': final String url},
-          'mobile': {'page': String _},
-        },
-      } =>
-        Summary(
-          titles: TitlesSet.fromJson(titles),
-          pageid: pageid,
-          extract: extract,
-          extractHtml: extractHtml,
-          lang: lang,
-          dir: dir,
-          url: url,
+          description: json['description'] as String?,
+          thumbnail: json['thumbnail'] != null
+              ? ImageInfo.fromJson(json['thumbnail'] as Map<String, Object?>)
+              : null,
+          originalImage: json['originalimage'] != null
+              ? ImageInfo.fromJson(
+                  json['originalimage'] as Map<String, Object?>,
+                )
+              : null,
         ),
       _ => throw FormatException('Could not deserialize Summary, json=$json'),
     };
@@ -97,6 +88,28 @@ class Summary {
       'extractHtml=$extractHtml, '
       'lang=$lang, '
       'dir=$dir, '
-      'description=$description'
+      'description=$description, '
+      'thumbnail=$thumbnail, '
+      'originalImage=$originalImage'
       ']';
+}
+
+class ImageInfo {
+  final String source;
+  final int width;
+  final int height;
+
+  ImageInfo({required this.source, required this.width, required this.height});
+
+  static ImageInfo fromJson(Map<String, Object?> json) {
+    return ImageInfo(
+      source: json['source'] as String,
+      width: json['width'] as int,
+      height: json['height'] as int,
+    );
+  }
+
+  @override
+  String toString() =>
+      'ImageInfo(source=$source, width=$width, height=$height)';
 }
